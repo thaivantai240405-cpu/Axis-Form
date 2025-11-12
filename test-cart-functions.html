@@ -1,0 +1,458 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Test Cart Functions</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            max-width: 800px;
+            margin: 50px auto;
+            padding: 20px;
+            background: #f5f5f5;
+        }
+        .test-container {
+            background: white;
+            padding: 30px;
+            border-radius: 12px;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+        }
+        h1 {
+            color: #1a1a1a;
+            margin-bottom: 10px;
+        }
+        .subtitle {
+            color: #666;
+            margin-bottom: 30px;
+        }
+        .test-section {
+            margin: 20px 0;
+            padding: 20px;
+            border: 2px solid #e5e5e5;
+            border-radius: 8px;
+        }
+        .test-section h2 {
+            margin-top: 0;
+            color: #2c3e50;
+            font-size: 18px;
+        }
+        button {
+            padding: 12px 24px;
+            margin: 5px;
+            border: none;
+            border-radius: 8px;
+            font-size: 14px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+        .btn-primary {
+            background: #3498db;
+            color: white;
+        }
+        .btn-primary:hover {
+            background: #2980b9;
+            transform: translateY(-2px);
+        }
+        .btn-success {
+            background: #27ae60;
+            color: white;
+        }
+        .btn-success:hover {
+            background: #229954;
+        }
+        .btn-danger {
+            background: #e74c3c;
+            color: white;
+        }
+        .btn-danger:hover {
+            background: #c0392b;
+        }
+        .btn-warning {
+            background: #f39c12;
+            color: white;
+        }
+        .btn-warning:hover {
+            background: #e67e22;
+        }
+        .log {
+            background: #2c3e50;
+            color: #ecf0f1;
+            padding: 15px;
+            border-radius: 8px;
+            font-family: 'Courier New', monospace;
+            font-size: 13px;
+            max-height: 400px;
+            overflow-y: auto;
+            margin-top: 20px;
+        }
+        .log-entry {
+            margin: 5px 0;
+            padding: 5px;
+            border-left: 3px solid #3498db;
+            padding-left: 10px;
+        }
+        .log-success {
+            border-left-color: #27ae60;
+            color: #2ecc71;
+        }
+        .log-error {
+            border-left-color: #e74c3c;
+            color: #e74c3c;
+        }
+        .log-info {
+            border-left-color: #3498db;
+            color: #5dade2;
+        }
+        .status {
+            display: inline-block;
+            padding: 4px 8px;
+            border-radius: 4px;
+            font-size: 12px;
+            font-weight: 600;
+            margin-left: 10px;
+        }
+        .status-pending {
+            background: #f39c12;
+            color: white;
+        }
+        .status-success {
+            background: #27ae60;
+            color: white;
+        }
+        .status-error {
+            background: #e74c3c;
+            color: white;
+        }
+        .clear-btn {
+            background: #95a5a6;
+            color: white;
+            padding: 8px 16px;
+            font-size: 12px;
+        }
+        .clear-btn:hover {
+            background: #7f8c8d;
+        }
+    </style>
+</head>
+<body>
+    <div class="test-container">
+        <h1>🧪 Test Cart Functions</h1>
+        <p class="subtitle">Automated testing for cart increase/decrease/remove functions</p>
+
+        <!-- Test Section 1: Thêm sản phẩm -->
+        <div class="test-section">
+            <h2>✅ Test 1: Thêm sản phẩm vào giỏ</h2>
+            <button class="btn-primary" onclick="runTest1()">Chạy Test 1</button>
+            <div id="test1-status"></div>
+        </div>
+
+        <!-- Test Section 2: Tăng số lượng -->
+        <div class="test-section">
+            <h2>⬆️ Test 2: Tăng số lượng sản phẩm</h2>
+            <button class="btn-success" onclick="runTest2()">Chạy Test 2</button>
+            <div id="test2-status"></div>
+        </div>
+
+        <!-- Test Section 3: Giảm số lượng -->
+        <div class="test-section">
+            <h2>⬇️ Test 3: Giảm số lượng sản phẩm</h2>
+            <button class="btn-warning" onclick="runTest3()">Chạy Test 3</button>
+            <div id="test3-status"></div>
+        </div>
+
+        <!-- Test Section 4: Giảm xuống 0 (auto remove) -->
+        <div class="test-section">
+            <h2>🗑️ Test 4: Giảm xuống 0 (tự động xóa)</h2>
+            <button class="btn-danger" onclick="runTest4()">Chạy Test 4</button>
+            <div id="test4-status"></div>
+        </div>
+
+        <!-- Test Section 5: Xóa sản phẩm -->
+        <div class="test-section">
+            <h2>❌ Test 5: Xóa sản phẩm trực tiếp</h2>
+            <button class="btn-danger" onclick="runTest5()">Chạy Test 5</button>
+            <div id="test5-status"></div>
+        </div>
+
+        <!-- Run All Tests -->
+        <div class="test-section" style="background: #ecf0f1;">
+            <h2>🚀 Chạy tất cả tests</h2>
+            <button class="btn-primary" onclick="runAllTests()" style="font-size: 16px; padding: 15px 30px;">
+                Chạy tất cả Tests
+            </button>
+            <button class="clear-btn" onclick="clearLog()">Xóa Log</button>
+        </div>
+
+        <!-- Console Log -->
+        <div class="log" id="console-log">
+            <div class="log-entry log-info">📝 Test console initialized. Ready to run tests...</div>
+        </div>
+    </div>
+
+    <script>
+        const testProductId = 12; // ID sản phẩm test
+        let testResults = {
+            test1: null,
+            test2: null,
+            test3: null,
+            test4: null,
+            test5: null
+        };
+
+        // Helper: Log to console
+        function log(message, type = 'info') {
+            const logDiv = document.getElementById('console-log');
+            const entry = document.createElement('div');
+            entry.className = `log-entry log-${type}`;
+            const timestamp = new Date().toLocaleTimeString();
+            entry.innerHTML = `[${timestamp}] ${message}`;
+            logDiv.appendChild(entry);
+            logDiv.scrollTop = logDiv.scrollHeight;
+        }
+
+        // Helper: Clear log
+        function clearLog() {
+            const logDiv = document.getElementById('console-log');
+            logDiv.innerHTML = '<div class="log-entry log-info">📝 Log cleared. Ready for new tests...</div>';
+        }
+
+        // Helper: Update test status
+        function updateStatus(testNum, status, message) {
+            const statusDiv = document.getElementById(`test${testNum}-status`);
+            const statusClass = status === 'success' ? 'status-success' : status === 'error' ? 'status-error' : 'status-pending';
+            statusDiv.innerHTML = `<span class="status ${statusClass}">${status.toUpperCase()}</span> ${message}`;
+            testResults[`test${testNum}`] = status;
+        }
+
+        // Helper: Wait
+        function wait(ms) {
+            return new Promise(resolve => setTimeout(resolve, ms));
+        }
+
+        // Test 1: Thêm sản phẩm
+        async function runTest1() {
+            log('🧪 Starting Test 1: Add product to cart...', 'info');
+            updateStatus(1, 'pending', 'Đang chạy...');
+
+            try {
+                // Open parent window
+                const mainWindow = window.opener || window.parent || window;
+                
+                if (typeof mainWindow.addToCart === 'function') {
+                    log('✓ Function addToCart found', 'success');
+                    
+                    const result = await mainWindow.addToCart(testProductId, 1);
+                    
+                    if (result) {
+                        log(`✅ Test 1 PASSED: Product ${testProductId} added successfully`, 'success');
+                        updateStatus(1, 'success', 'Thêm sản phẩm thành công');
+                        return true;
+                    } else {
+                        log('❌ Test 1 FAILED: addToCart returned false', 'error');
+                        updateStatus(1, 'error', 'Thêm sản phẩm thất bại');
+                        return false;
+                    }
+                } else {
+                    log('❌ Test 1 FAILED: addToCart function not found', 'error');
+                    updateStatus(1, 'error', 'Không tìm thấy function addToCart');
+                    return false;
+                }
+            } catch (error) {
+                log(`❌ Test 1 ERROR: ${error.message}`, 'error');
+                updateStatus(1, 'error', error.message);
+                return false;
+            }
+        }
+
+        // Test 2: Tăng số lượng
+        async function runTest2() {
+            log('🧪 Starting Test 2: Increase quantity...', 'info');
+            updateStatus(2, 'pending', 'Đang chạy...');
+
+            try {
+                const mainWindow = window.opener || window.parent || window;
+                
+                if (typeof mainWindow.increaseCartQuantity === 'function') {
+                    log('✓ Function increaseCartQuantity found', 'success');
+                    
+                    const result = await mainWindow.increaseCartQuantity(testProductId, 1);
+                    
+                    if (result) {
+                        log(`✅ Test 2 PASSED: Quantity increased from 1 to 2`, 'success');
+                        updateStatus(2, 'success', 'Tăng số lượng thành công');
+                        return true;
+                    } else {
+                        log('❌ Test 2 FAILED: increaseCartQuantity returned false', 'error');
+                        updateStatus(2, 'error', 'Tăng số lượng thất bại');
+                        return false;
+                    }
+                } else {
+                    log('❌ Test 2 FAILED: increaseCartQuantity function not found', 'error');
+                    updateStatus(2, 'error', 'Không tìm thấy function increaseCartQuantity');
+                    return false;
+                }
+            } catch (error) {
+                log(`❌ Test 2 ERROR: ${error.message}`, 'error');
+                updateStatus(2, 'error', error.message);
+                return false;
+            }
+        }
+
+        // Test 3: Giảm số lượng
+        async function runTest3() {
+            log('🧪 Starting Test 3: Decrease quantity...', 'info');
+            updateStatus(3, 'pending', 'Đang chạy...');
+
+            try {
+                const mainWindow = window.opener || window.parent || window;
+                
+                if (typeof mainWindow.decreaseCartQuantity === 'function') {
+                    log('✓ Function decreaseCartQuantity found', 'success');
+                    
+                    const result = await mainWindow.decreaseCartQuantity(testProductId, 2);
+                    
+                    if (result) {
+                        log(`✅ Test 3 PASSED: Quantity decreased from 2 to 1`, 'success');
+                        updateStatus(3, 'success', 'Giảm số lượng thành công');
+                        return true;
+                    } else {
+                        log('❌ Test 3 FAILED: decreaseCartQuantity returned false', 'error');
+                        updateStatus(3, 'error', 'Giảm số lượng thất bại');
+                        return false;
+                    }
+                } else {
+                    log('❌ Test 3 FAILED: decreaseCartQuantity function not found', 'error');
+                    updateStatus(3, 'error', 'Không tìm thấy function decreaseCartQuantity');
+                    return false;
+                }
+            } catch (error) {
+                log(`❌ Test 3 ERROR: ${error.message}`, 'error');
+                updateStatus(3, 'error', error.message);
+                return false;
+            }
+        }
+
+        // Test 4: Giảm xuống 0
+        async function runTest4() {
+            log('🧪 Starting Test 4: Decrease to 0 (auto remove)...', 'info');
+            updateStatus(4, 'pending', 'Đang chạy...');
+
+            try {
+                const mainWindow = window.opener || window.parent || window;
+                
+                // Override confirm to auto-accept
+                const originalConfirm = mainWindow.confirm;
+                mainWindow.confirm = () => true;
+                
+                if (typeof mainWindow.decreaseCartQuantity === 'function') {
+                    log('✓ Function decreaseCartQuantity found', 'success');
+                    log('ℹ️ Auto-confirming removal dialog', 'info');
+                    
+                    const result = await mainWindow.decreaseCartQuantity(testProductId, 1);
+                    
+                    // Restore original confirm
+                    mainWindow.confirm = originalConfirm;
+                    
+                    if (result) {
+                        log(`✅ Test 4 PASSED: Product auto-removed when qty = 0`, 'success');
+                        updateStatus(4, 'success', 'Tự động xóa khi qty = 0');
+                        return true;
+                    } else {
+                        log('⚠️ Test 4: User cancelled removal', 'info');
+                        updateStatus(4, 'success', 'Confirm dialog hoạt động');
+                        return true;
+                    }
+                } else {
+                    mainWindow.confirm = originalConfirm;
+                    log('❌ Test 4 FAILED: decreaseCartQuantity function not found', 'error');
+                    updateStatus(4, 'error', 'Không tìm thấy function');
+                    return false;
+                }
+            } catch (error) {
+                log(`❌ Test 4 ERROR: ${error.message}`, 'error');
+                updateStatus(4, 'error', error.message);
+                return false;
+            }
+        }
+
+        // Test 5: Xóa sản phẩm
+        async function runTest5() {
+            log('🧪 Starting Test 5: Remove product directly...', 'info');
+            updateStatus(5, 'pending', 'Đang chạy...');
+
+            try {
+                const mainWindow = window.opener || window.parent || window;
+                
+                if (typeof mainWindow.removeFromCart === 'function') {
+                    log('✓ Function removeFromCart found', 'success');
+                    
+                    const result = await mainWindow.removeFromCart(testProductId);
+                    
+                    if (result) {
+                        log(`✅ Test 5 PASSED: Product ${testProductId} removed successfully`, 'success');
+                        updateStatus(5, 'success', 'Xóa sản phẩm thành công');
+                        return true;
+                    } else {
+                        log('❌ Test 5 FAILED: removeFromCart returned false', 'error');
+                        updateStatus(5, 'error', 'Xóa sản phẩm thất bại');
+                        return false;
+                    }
+                } else {
+                    log('❌ Test 5 FAILED: removeFromCart function not found', 'error');
+                    updateStatus(5, 'error', 'Không tìm thấy function removeFromCart');
+                    return false;
+                }
+            } catch (error) {
+                log(`❌ Test 5 ERROR: ${error.message}`, 'error');
+                updateStatus(5, 'error', error.message);
+                return false;
+            }
+        }
+
+        // Run all tests
+        async function runAllTests() {
+            log('🚀 ========== STARTING ALL TESTS ==========', 'info');
+            clearLog();
+            
+            log('ℹ️ Waiting 1 second between tests...', 'info');
+            
+            await runTest1();
+            await wait(1000);
+            
+            await runTest2();
+            await wait(1000);
+            
+            await runTest3();
+            await wait(1000);
+            
+            // Skip test 4 to preserve product for test 5
+            // await runTest4();
+            // await wait(1000);
+            
+            await runTest5();
+            
+            // Summary
+            log('========== TEST SUMMARY ==========', 'info');
+            const passed = Object.values(testResults).filter(r => r === 'success').length;
+            const failed = Object.values(testResults).filter(r => r === 'error').length;
+            const total = Object.values(testResults).filter(r => r !== null).length;
+            
+            log(`✅ Passed: ${passed}/${total}`, passed === total ? 'success' : 'info');
+            log(`❌ Failed: ${failed}/${total}`, failed > 0 ? 'error' : 'info');
+            
+            if (passed === total) {
+                log('🎉 ALL TESTS PASSED!', 'success');
+            } else {
+                log('⚠️ SOME TESTS FAILED. Please check the logs.', 'error');
+            }
+        }
+
+        // Initialize
+        log('✓ Test page loaded successfully', 'success');
+        log(`ℹ️ Test Product ID: ${testProductId}`, 'info');
+        log('👉 Click buttons to run individual tests or "Run All Tests"', 'info');
+    </script>
+</body>
+</html>

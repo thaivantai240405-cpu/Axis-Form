@@ -1,0 +1,92 @@
+======================================
+  MANUAL MYSQL PASSWORD RESET GUIDE
+======================================
+
+IMPORTANT: Follow these steps EXACTLY in order!
+
+STEP 1: STOP MYSQL
+------------------
+1. Open Ampps Control Panel (D:\Ampps\Ampps.exe)
+2. Click "Stop" button next to MySQL
+3. Wait until it shows "Stopped"
+
+STEP 2: EDIT MY.INI FILE
+------------------------
+1. Open File Explorer
+2. Navigate to: D:\Ampps\mysql
+3. Find "my.ini" file
+4. Right-click → Open with Notepad
+5. Search for "[mysqld]" (press Ctrl+F)
+6. Add this line UNDER [mysqld]:
+
+   skip-grant-tables
+
+7. Save file (Ctrl+S)
+8. Close Notepad
+
+STEP 3: START MYSQL IN SAFE MODE
+---------------------------------
+1. Go back to Ampps Control Panel
+2. Click "Start" button next to MySQL
+3. Wait until it shows "Running"
+
+STEP 4: RESET PASSWORD VIA COMMAND
+----------------------------------
+1. Open PowerShell in this folder
+2. Run this command:
+
+   D:\Ampps\mysql\bin\mysql.exe -u root
+
+3. You should see "mysql>" prompt
+4. Copy and paste these commands ONE BY ONE:
+
+   USE mysql;
+   
+   UPDATE user SET authentication_string=NULL WHERE User='root';
+   
+   UPDATE user SET plugin='mysql_native_password' WHERE User='root';
+   
+   FLUSH PRIVILEGES;
+   
+   ALTER USER 'root'@'localhost' IDENTIFIED BY 'mysql';
+   
+   ALTER USER 'root'@'127.0.0.1' IDENTIFIED BY 'mysql';
+   
+   GRANT ALL PRIVILEGES ON *.* TO 'root'@'localhost' WITH GRANT OPTION;
+   
+   GRANT ALL PRIVILEGES ON *.* TO 'root'@'127.0.0.1' WITH GRANT OPTION;
+   
+   FLUSH PRIVILEGES;
+   
+   EXIT;
+
+STEP 5: REMOVE SKIP-GRANT-TABLES
+---------------------------------
+1. Go back to D:\Ampps\mysql\my.ini
+2. Open with Notepad
+3. REMOVE the line: skip-grant-tables
+4. Save file
+5. Close Notepad
+
+STEP 6: RESTART MYSQL
+---------------------
+1. Ampps Control Panel → Stop MySQL
+2. Wait 3 seconds
+3. Start MySQL again
+
+STEP 7: TEST
+-----------
+Run this command:
+
+   php test-mysql-password.php
+
+Your password should now be: mysql
+
+======================================
+
+ALTERNATIVE: If above doesn't work, try XAMPP instead:
+- Download from: apachefriends.org
+- Much easier, password is blank by default
+- More stable than Ampps
+
+======================================
