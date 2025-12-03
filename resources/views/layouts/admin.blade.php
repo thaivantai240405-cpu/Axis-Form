@@ -28,8 +28,8 @@
         }
 
         :root {
-            --primary: #6366f1;
-            --primary-dark: #4f46e5;
+            --primary: #10b981;
+            --primary-dark: #059669;
             --primary-light: #818cf8;
             --success: #10b981;
             --warning: #f59e0b;
@@ -69,8 +69,8 @@
             top: 0;
             width: var(--sidebar-width);
             height: 100vh;
-            background: var(--bg-sidebar);
-            color: var(--text-sidebar);
+            background: linear-gradient(180deg, #2c3e50 0%, #34495e 100%);
+            color: white;
             overflow-y: auto;
             overflow-x: hidden;
             z-index: 1000;
@@ -105,13 +105,14 @@
 
         .sidebar-logo i {
             font-size: 32px;
-            color: var(--primary-light);
+            color: #ede6d8;
         }
 
         .sidebar-logo-text {
             font-size: 20px;
             font-weight: 700;
             letter-spacing: -0.5px;
+            color: white;
         }
 
         .sidebar-nav {
@@ -137,7 +138,7 @@
             gap: 12px;
             padding: 12px 16px;
             text-decoration: none;
-            color: var(--text-sidebar-muted);
+            color: rgba(255, 255, 255, 0.7);
             border-radius: 8px;
             transition: all 0.2s ease;
             font-size: 14px;
@@ -145,13 +146,15 @@
         }
 
         .nav-link:hover {
-            background: var(--bg-sidebar-hover);
-            color: var(--text-sidebar);
+            background: rgba(255, 255, 255, 0.1);
+            color: white;
         }
 
         .nav-link.active {
-            background: var(--primary);
-            color: white;
+            background: rgba(52, 211, 153, 0.2);
+            color: #34d399;
+            border-left: 3px solid #34d399;
+            padding-left: 13px;
         }
 
         .nav-link i {
@@ -735,6 +738,23 @@
             @endif
 
             @if(Auth::user()->role === 'admin')
+            <div class="nav-section-title">Giao diện</div>
+            <div class="nav-item">
+                <a href="{{ route('admin.images.index') }}" class="nav-link {{ request()->routeIs('admin.images.*') ? 'active' : '' }}">
+                    <i class="bi bi-images"></i>
+                    <span>Quản lý hình ảnh</span>
+                </a>
+            </div>
+            
+            <div class="nav-item">
+                <a href="{{ route('admin.flash-sales.index') }}" class="nav-link {{ request()->routeIs('admin.flash-sales.*') ? 'active' : '' }}">
+                    <i class="bi bi-lightning-charge-fill"></i>
+                    <span>Flash Sale</span>
+                </a>
+            </div>
+            @endif
+
+            @if(Auth::user()->role === 'admin')
             <div class="nav-section-title">Khách hàng</div>
             <div class="nav-item">
                 <a href="{{ route('admin.reviews') }}" class="nav-link {{ request()->routeIs('admin.reviews') ? 'active' : '' }}">
@@ -809,7 +829,11 @@
                 </button>
                 
                 <div class="topbar-user">
-                    <img src="https://ui-avatars.com/api/?name={{ urlencode(auth()->user()->full_name ?? 'User') }}&background=6366f1&color=fff" alt="User">
+                    @if(auth()->user()->avatar)
+                        <img src="{{ auth()->user()->avatar }}" alt="User">
+                    @else
+                        <img src="https://ui-avatars.com/api/?name={{ urlencode(auth()->user()->full_name ?? 'User') }}&background=6366f1&color=fff" alt="User">
+                    @endif
                     <div class="topbar-user-info">
                         <div class="topbar-user-name">{{ auth()->user()->full_name ?? 'User' }}</div>
                         <div class="topbar-user-role">

@@ -65,7 +65,7 @@
                                    autocomplete="off"
                                    value="{{ request('search') }}">
                             <button class="search-btn" type="submit" aria-label="Tìm kiếm">
-                                <i class="bi bi-search" style="font-size: 20px; color: #0F1111;"></i>
+                                @include('components.icons', ['icon' => 'search', 'width' => 20, 'height' => 20])
                             </button>
                         </form>
                         
@@ -79,7 +79,7 @@
                     @auth
                     <div class="wishlist-icon-wrapper">
                         <a href="{{ route('wishlist.index') }}" class="wishlist-header-link" aria-label="Danh sách yêu thích">
-                            <i class="bi bi-heart" style="font-size: 24px; color: #0F1111;"></i>
+                            @include('components.icons', ['icon' => 'heart', 'width' => 24, 'height' => 24])
                             <span class="wishlist-count" id="headerWishlistCount" style="display: none;">0</span>
                         </a>
                     </div>
@@ -89,7 +89,7 @@
                     <div class="mini-cart-wrapper">
                         <a href="#" class="cart" aria-label="Giỏ hàng" id="cartBtn">
                             <span class="cart-icon-wrap" aria-hidden="true">
-                                <i class="bi bi-cart3" style="font-size: 24px; color: #0F1111;"></i>
+                                @include('components.icons', ['icon' => 'cart', 'width' => 24, 'height' => 24])
                             </span>
                             <span class="cart-count" id="headerCartCount">{{ array_sum(array_column(session()->get('cart', []), 'quantity')) }}</span>
                         </a>
@@ -128,7 +128,7 @@
                     <div class="user-account-wrapper">
                         <a href="#" class="user-account" id="userAccountBtn">
                             <span class="user-icon-wrap" aria-hidden="true">
-                                <i class="bi bi-person-circle" style="font-size: 28px; color: #0F1111;"></i>
+                                @include('components.icons', ['icon' => 'user', 'width' => 28, 'height' => 28])
                             </span>
                             {{-- only icon visible; username hidden in dropdown --}}
                         </a>
@@ -137,7 +137,7 @@
                         <div class="user-dropdown" id="userDropdown">
                         @auth
                             <div class="user-dropdown-header">
-                                <i class="bi bi-person-circle" style="font-size: 48px; color: #666;"></i>
+                                @include('components.icons', ['icon' => 'user', 'width' => 48, 'height' => 48])
                                 <div class="dropdown-user-info">
                                     <div class="dropdown-user-name">
                                         {{ Auth::user()->full_name }}
@@ -159,60 +159,60 @@
                             @if(Auth::user()->isAdmin())
                                 {{-- Menu dropdown cho Admin --}}
                                 <a href="{{ route('admin.dashboard') }}" class="user-dropdown-item">
-                                    <i class="bi bi-speedometer2"></i>
+                                    @include('components.icons', ['icon' => 'dashboard', 'width' => 18, 'height' => 18])
                                     Admin Dashboard
                                 </a>
                                 <a href="{{ route('admin.orders') }}" class="user-dropdown-item">
-                                    <i class="bi bi-bag-check"></i>
+                                    @include('components.icons', ['icon' => 'package', 'width' => 18, 'height' => 18])
                                     Quản lý đơn hàng
                                 </a>
                                 <a href="{{ route('admin.products') }}" class="user-dropdown-item">
-                                    <i class="bi bi-box-seam"></i>
+                                    @include('components.icons', ['icon' => 'boxes', 'width' => 18, 'height' => 18])
                                     Quản lý sản phẩm
                                 </a>
                                 <a href="{{ route('admin.staff.index') }}" class="user-dropdown-item">
-                                    <i class="bi bi-people"></i>
+                                    @include('components.icons', ['icon' => 'people', 'width' => 18, 'height' => 18])
                                     Quản lý nhân viên
                                 </a>
                             @elseif(in_array(Auth::user()->role, ['manager', 'staff']))
                                 {{-- Menu dropdown cho Manager/Staff --}}
                                 <a href="{{ route('profile.show') }}" class="user-dropdown-item">
-                                    <i class="bi bi-person-circle"></i>
+                                    @include('components.icons', ['icon' => 'user', 'width' => 18, 'height' => 18])
                                     Tài khoản của tôi
                                 </a>
                                 <a href="{{ route('admin.orders') }}" class="user-dropdown-item">
-                                    <i class="bi bi-bag-check"></i>
+                                    @include('components.icons', ['icon' => 'package', 'width' => 18, 'height' => 18])
                                     Quản lý đơn hàng
                                 </a>
                                 @if(Auth::user()->role === 'manager')
                                 <a href="{{ route('admin.products') }}" class="user-dropdown-item">
-                                    <i class="bi bi-box-seam"></i>
+                                    @include('components.icons', ['icon' => 'boxes', 'width' => 18, 'height' => 18])
                                     Quản lý sản phẩm
                                 </a>
                                 <a href="{{ route('admin.inventory') }}" class="user-dropdown-item">
-                                    <i class="bi bi-boxes"></i>
+                                    @include('components.icons', ['icon' => 'boxes', 'width' => 18, 'height' => 18])
                                     Quản lý tồn kho
                                 </a>
                                 @endif
                             @else
                                 {{-- Menu dropdown cho Customer/Staff/Manager --}}
                                 <a href="{{ route('profile.show') }}" class="user-dropdown-item">
-                                    <i class="bi bi-person-circle"></i>
+                                    @include('components.icons', ['icon' => 'user', 'width' => 18, 'height' => 18])
                                     Tài khoản của tôi
                                 </a>
                                 <a href="{{ route('orders.index') }}" class="user-dropdown-item">
-                                    <i class="bi bi-bag-check"></i>
+                                    @include('components.icons', ['icon' => 'package', 'width' => 18, 'height' => 18])
                                     Đơn hàng của tôi
                                 </a>
                                 
                                 {{-- CHỈ CUSTOMER MỚI THẤY MENU NÂNG CẤP --}}
                                 @if(Auth::user()->role === 'customer')
                                 <a href="{{ route('role-request.create') }}" class="user-dropdown-item" style="color: #f57c00; font-weight: 600;">
-                                    <i class="bi bi-arrow-up-circle"></i>
+                                    @include('components.icons', ['icon' => 'upgrade', 'width' => 18, 'height' => 18])
                                     Nâng cấp tài khoản
                                 </a>
                                 <a href="{{ route('role-request.my-requests') }}" class="user-dropdown-item">
-                                    <i class="bi bi-file-earmark-check"></i>
+                                    @include('components.icons', ['icon' => 'file-check', 'width' => 18, 'height' => 18])
                                     Yêu cầu của tôi
                                 </a>
                                 @endif
@@ -220,24 +220,24 @@
                             
                             {{-- WISHLIST CHO TẤT CẢ USER --}}
                             <a href="{{ route('wishlist.index') }}" class="user-dropdown-item">
-                                <i class="bi bi-heart"></i>
+                                @include('components.icons', ['icon' => 'wishlist', 'width' => 18, 'height' => 18])
                                 Danh sách yêu thích
                             </a>
                             <div class="user-dropdown-divider"></div>
                             <form action="{{ route('logout') }}" method="POST" class="logout-form">
                                 @csrf
                                 <button type="submit" class="user-dropdown-item logout-btn">
-                                    <i class="bi bi-box-arrow-right"></i>
+                                    @include('components.icons', ['icon' => 'logout', 'width' => 18, 'height' => 18])
                                     Đăng xuất
                                 </button>
                             </form>
                         @else
                             <a href="{{ route('login') }}" class="user-dropdown-item">
-                                <i class="bi bi-box-arrow-in-right"></i>
+                                @include('components.icons', ['icon' => 'login', 'width' => 18, 'height' => 18])
                                 Đăng nhập
                             </a>
                             <a href="{{ route('register') }}" class="user-dropdown-item">
-                                <i class="bi bi-person-plus"></i>
+                                @include('components.icons', ['icon' => 'register', 'width' => 18, 'height' => 18])
                                 Đăng ký
                             </a>
                         @endauth
@@ -529,8 +529,8 @@
     <div class="toast-container" id="toastContainer"></div>
 
     <link rel="stylesheet" href="{{ asset('css/header.css') }}?v={{ time() }}">
-    <link rel="stylesheet" href="{{ asset('css/cart.css') }}">
-    <link rel="stylesheet" href="{{ asset('css/toast.css') }}">
+    <link rel="stylesheet" href="{{ asset('css/cart.css') }}?v={{ time() }}">
+    <link rel="stylesheet" href="{{ asset('css/toast.css') }}?v={{ time() }}">
     <style>
         /* Auth Modal Styles */
         .auth-modal-overlay {
@@ -1375,7 +1375,11 @@
                     // Build results HTML
                     let html = '';
                     products.forEach(product => {
-                        const imageUrl = `{{ asset('img/products/') }}/${product.anh_sanpham}`;
+                        // Handle both Cloudinary URLs and local paths
+                        let imageUrl = product.anh_sanpham;
+                        if (!imageUrl.startsWith('http')) {
+                            imageUrl = `{{ asset('img/products/') }}/${imageUrl}`;
+                        }
                         const productUrl = `{{ url('products') }}/${product.id}`;
                         const price = new Intl.NumberFormat('vi-VN').format(product.gia);
                         
@@ -1489,7 +1493,11 @@
             let html = '';
             for (let productId in data.cart) {
                 const item = data.cart[productId];
-                const imageUrl = `{{ asset('img/products/') }}/${item.anh_sanpham}`;
+                // Handle both Cloudinary URLs and local paths
+                let imageUrl = item.anh_sanpham;
+                if (!imageUrl.startsWith('http')) {
+                    imageUrl = `{{ asset('img/products/') }}/${imageUrl}`;
+                }
                 const price = new Intl.NumberFormat('vi-VN').format(item.gia);
                 const subtotal = new Intl.NumberFormat('vi-VN').format(item.gia * item.quantity);
                 

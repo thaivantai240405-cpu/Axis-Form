@@ -3,61 +3,86 @@
 require __DIR__.'/vendor/autoload.php';
 
 $app = require_once __DIR__.'/bootstrap/app.php';
-$app->make(Illuminate\Contracts\Console\Kernel::class)->bootstrap();
+
+$kernel = $app->make(Illuminate\Contracts\Http\Kernel::class);
+
+$response = $kernel->handle(
+    $request = Illuminate\Http\Request::capture()
+);
 
 use App\Models\User;
+use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Hash;
 
-echo "🔍 KIỂM TRA USERS TRONG DATABASE\n";
-echo "━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━\n\n";
+echo "=== TEST ĐĂNG NHẬP ===\n\n";
 
-$users = User::all();
+$email = 'test@test.com';
+$password = '123456';
 
-if ($users->isEmpty()) {
-    echo "❌ KHÔNG CÓ USER NÀO TRONG DATABASE!\n";
-} else {
-    echo "✅ Tìm thấy {$users->count()} users:\n\n";
-    
-    foreach ($users as $user) {
-        echo "📧 Email: {$user->email}\n";
-        echo "👤 Tên: {$user->full_name}\n";
-        echo "📱 SĐT: {$user->phone_number}\n";
-        echo "🔑 Role: {$user->role}\n";
-        echo "🔐 Password hash: " . substr($user->password, 0, 30) . "...\n";
-        
-        // Test password
-        $testPass = ($user->role === 'admin') ? 'admin123' : '123456';
-        $isValid = Hash::check($testPass, $user->password);
-        
-        echo "✓ Test password '{$testPass}': " . ($isValid ? "✅ HỢP LỆ" : "❌ KHÔNG HỢP LỆ") . "\n";
-        echo "━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━\n\n";
-    }
+echo "Đang kiểm tra tài khoản: $email\n";
+
+$user = User::where('email', $email)->first();
+
+if (!$user) {
+    echo "✗ Không tìm thấy tài khoản!\n";
+    exit;
 }
 
-// Test cụ thể với admin@interior.com
-echo "\n🎯 TEST CỤ THỂ: admin@interior.com / admin123\n";
-echo "━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━\n";
+echo "✓ Tìm thấy tài khoản\n";
+echo "  - ID: {$user->id}\n";
+echo "  - Tên: {$user->full_name}\n";
+echo "  - Role: {$user->role}\n\n";
 
-$admin = User::where('email', 'admin@interior.com')->first();
-
-if ($admin) {
-    echo "✅ Tìm thấy user\n";
-    echo "ID: {$admin->id}\n";
-    echo "Email: {$admin->email}\n";
-    echo "Full name: {$admin->full_name}\n";
-    echo "Role: {$admin->role}\n";
-    
-    $passwordCheck = Hash::check('admin123', $admin->password);
-    echo "\n🔐 Password 'admin123': " . ($passwordCheck ? "✅ ĐÚNG" : "❌ SAI") . "\n";
-    
-    // Test Auth::attempt
-    echo "\n🔄 Test Auth::attempt...\n";
-    if (\Auth::attempt(['email' => 'admin@interior.com', 'password' => 'admin123'])) {
-        echo "✅ Auth::attempt() THÀNH CÔNG!\n";
-        echo "Logged in as: " . \Auth::user()->email . "\n";
-    } else {
-        echo "❌ Auth::attempt() THẤT BẠI!\n";
-    }
+echo "Đang kiểm tra mật khẩu...\n";
+if (Hash::check($password, $user->password)) {
+    echo "✓ Mật khẩu chính xác\n\n";
 } else {
-    echo "❌ KHÔNG TÌM THẤY USER admin@interior.com\n";
+    echo "✗ Mật khẩu không khớp!\n";
+    exit;
 }
+
+echo "Đang thử đăng nhập...\n";
+$credentials = [
+    'email' => $email,
+    'password' => $password
+];
+
+if (Auth::attempt($credentials)) {
+    echo "✓ ĐĂNG NHẬP THÀNH CÔNG!\n\n";
+    
+    $loggedUser = Auth::user();
+    echo "Thông tin người dùng đã đăng nhập:\n";
+    echo "━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━\n";
+    echo "ID: {$loggedUser->id}\n";
+    echo "Email: {$loggedUser->email}\n";
+    echo "Tên: {$loggedUser->full_name}\n";
+    echo "Role: {$loggedUser->role}\n";
+    echo "━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━\n\n";
+    
+    echo "KẾT LUẬN:\n";
+    echo "✓ Hệ thống đăng nhập hoạt động bình thường\n";
+    echo "✓ Tài khoản và mật khẩu hợp lệ\n";
+    echo "✓ Auth::attempt() thành công\n\n";
+    
+    echo "VẤN ĐỀ CÓ THỂ:\n";
+    echo "1. CSRF Token không khớp\n";
+    echo "2. Session không được lưu trong browser\n";
+    echo "3. Cookie bị chặn\n";
+    echo "4. JavaScript form submission có lỗi\n\n";
+    
+} else {
+    echo "✗ ĐĂNG NHẬP THẤT BẠI!\n";
+    echo "Credentials không hợp lệ\n";
+}
+
+echo "\nGỢI Ý KHẮC PHỤC:\n";
+echo "━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━\n";
+echo "1. Mở Developer Tools (F12)\n";
+echo "2. Vào tab Console để xem lỗi JavaScript\n";
+echo "3. Vào tab Network để xem request/response\n";
+echo "4. Kiểm tra:\n";
+echo "   - Request có được gửi không?\n";
+echo "   - Response status code là gì?\n";
+echo "   - Có lỗi 419 (CSRF)?\n";
+echo "   - Cookie có được set?\n";
+echo "━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━\n";

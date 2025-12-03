@@ -730,8 +730,8 @@
     <!-- Recently Viewed Products -->
     @include('partials.recently-viewed')
 
-    <link rel="stylesheet" href="{{ asset('css/body.css') }}">
-    <link rel="stylesheet" href="{{ asset('css/quick-view.css') }}">
+    <link rel="stylesheet" href="{{ asset('css/body.css') }}?v={{ time() }}">
+    <link rel="stylesheet" href="{{ asset('css/quick-view.css') }}?v={{ time() }}">
     
     <style>
         /* Wireframe Grid for Body Page */

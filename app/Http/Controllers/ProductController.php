@@ -192,30 +192,13 @@ class ProductController extends Controller
         // Upload image to Cloudinary
         if ($request->hasFile('anh_sanpham')) {
             try {
-                $uploadResult = $this->cloudinaryService->uploadImage(
-                    $request->file('anh_sanpham'),
-                    'products',
-                    [
-                        'transformation' => [
-                            'width' => 1000,
-                            'height' => 1000,
-                            'crop' => 'limit',
-                            'quality' => 'auto',
-                            'fetch_format' => 'auto',
-                        ]
-                    ]
-                );
-
+                $uploadResult = $this->cloudinaryService->uploadImage($request->file('anh_sanpham'), 'products');
                 $validated['anh_sanpham'] = $uploadResult['url'];
                 $validated['cloudinary_public_id'] = $uploadResult['public_id'];
             } catch (\Exception $e) {
-                // Fallback to local storage if Cloudinary fails
-                \Log::warning('Cloudinary upload failed, using local storage: ' . $e->getMessage());
-                
-                $image = $request->file('anh_sanpham');
-                $imageName = time() . '_' . $image->getClientOriginalName();
-                $image->move(public_path('img/products'), $imageName);
-                $validated['anh_sanpham'] = $imageName;
+                return redirect()->back()
+                    ->withInput()
+                    ->with('error', 'Không thể tải hình ảnh lên Cloudinary: ' . $e->getMessage());
             }
         }
 
@@ -317,33 +300,22 @@ class ProductController extends Controller
             'loai_hien_thi' => 'required|in:ban_chay,goi_y,ca_hai,san_pham_thuong'
         ]);
 
-        // Upload new image if provided
+        // Upload new image to Cloudinary if provided
         if ($request->hasFile('anh_sanpham')) {
             try {
-                // Delete old image from Cloudinary
+                // Delete old image from Cloudinary if exists
                 if ($product->cloudinary_public_id) {
                     $this->cloudinaryService->deleteImage($product->cloudinary_public_id);
                 }
-
-                // Upload new image to Cloudinary
-                $uploadResult = $this->cloudinaryService->uploadImage(
-                    $request->file('anh_sanpham'),
-                    'products',
-                    [
-                        'transformation' => [
-                            'width' => 1000,
-                            'height' => 1000,
-                            'crop' => 'limit',
-                            'quality' => 'auto',
-                            'fetch_format' => 'auto',
-                        ]
-                    ]
-                );
-
+                
+                // Upload new image
+                $uploadResult = $this->cloudinaryService->uploadImage($request->file('anh_sanpham'), 'products');
                 $validated['anh_sanpham'] = $uploadResult['url'];
                 $validated['cloudinary_public_id'] = $uploadResult['public_id'];
             } catch (\Exception $e) {
-                return back()->with('error', 'Lỗi upload ảnh: ' . $e->getMessage())->withInput();
+                return redirect()->back()
+                    ->withInput()
+                    ->with('error', 'Không thể tải hình ảnh lên Cloudinary: ' . $e->getMessage());
             }
         } else {
             // QUAN TRỌNG: Nếu không upload ảnh mới, XÓA key 'anh_sanpham' khỏi $validated

@@ -41,35 +41,42 @@ class AuthController extends Controller
         ]);
 
         if ($validator->fails()) {
-            return response()->json([
-                'success' => false,
-                'errors' => $validator->errors()
-            ], 422);
+            // Check if AJAX request
+            if ($request->expectsJson()) {
+                return response()->json([
+                    'success' => false,
+                    'errors' => $validator->errors()
+                ], 422);
+            }
+            return back()->withErrors($validator)->withInput();
         }
 
         $credentials = $request->only('email', 'password');
-        $remember = $request->has('rememberMe');
+        $remember = $request->filled('remember');
 
         // Debug logging
         \Log::info('Login attempt', [
             'email' => $request->email,
             'remember' => $remember,
-            'has_rememberMe' => $request->has('rememberMe'),
-            'rememberMe_value' => $request->input('rememberMe')
+            'has_remember' => $request->has('remember'),
+            'remember_value' => $request->input('remember')
         ]);
 
         if (Auth::attempt($credentials, $remember)) {
             $request->session()->regenerate();
             
-            // Debug: Check if remember token was set
+            // Get user
             $user = Auth::user();
+            
+            // Save session explicitly
+            $request->session()->put('auth.user_id', $user->id);
+            $request->session()->save();
+            
             \Log::info('Login successful', [
                 'user_id' => $user->id,
-                'remember_token' => $user->remember_token ? 'SET' : 'NOT SET'
+                'session_id' => $request->session()->getId(),
+                'remember' => $remember
             ]);
-            
-            // Kiểm tra role của user
-            $user = Auth::user();
             
             // Nếu là admin → redirect về /admin dashboard
             if ($user->role === 'admin') {
@@ -79,18 +86,35 @@ class AuthController extends Controller
                 $redirectUrl = $request->input('redirect', url('/'));
             }
             
-            return response()->json([
-                'success' => true,
-                'message' => 'Đăng nhập thành công!',
-                'redirect' => $redirectUrl,
-                'clearRecentlyViewed' => true // ✅ Signal to clear recently viewed products
-            ]);
+            // Check if AJAX request
+            if ($request->expectsJson()) {
+                return response()->json([
+                    'success' => true,
+                    'message' => 'Đăng nhập thành công!',
+                    'redirect' => $redirectUrl,
+                    'user' => [
+                        'id' => $user->id,
+                        'name' => $user->full_name,
+                        'email' => $user->email
+                    ]
+                ]);
+            }
+            
+            // Normal form submission - redirect directly
+            return redirect($redirectUrl)
+                ->with('success', 'Đăng nhập thành công!')
+                ->with('user_name', $user->full_name);
         }
 
-        return response()->json([
-            'success' => false,
-            'message' => 'Email hoặc mật khẩu không chính xác'
-        ], 422); // ✅ CHANGED: 401 → 422 để JavaScript xử lý được
+        // Check if AJAX request
+        if ($request->expectsJson()) {
+            return response()->json([
+                'success' => false,
+                'message' => 'Email hoặc mật khẩu không chính xác'
+            ], 422);
+        }
+        
+        return back()->withErrors(['email' => 'Email hoặc mật khẩu không chính xác'])->withInput($request->only('email'));
     }
 
     // Xử lý đăng ký

@@ -66,7 +66,36 @@ class Product extends Model
         return $this->belongsToMany(User::class, 'wishlists')->withTimestamps();
     }
 
+    public function flashSale()
+    {
+        return $this->hasOne(FlashSale::class);
+    }
+
+    public function activeFlashSale()
+    {
+        return $this->hasOne(FlashSale::class)->ongoing();
+    }
+
     // Helper methods
+    
+    public function hasActiveFlashSale(): bool
+    {
+        return $this->activeFlashSale()->exists();
+    }
+
+    public function getFlashSalePrice(): ?float
+    {
+        $flashSale = $this->activeFlashSale;
+        if ($flashSale) {
+            return $flashSale->calculateDiscountedPrice($this->gia);
+        }
+        return null;
+    }
+
+    public function getDisplayPrice(): float
+    {
+        return $this->getFlashSalePrice() ?? $this->gia;
+    }
     public function getAverageRatingAttribute()
     {
         return $this->approvedReviews()->avg('rating') ?? 0;

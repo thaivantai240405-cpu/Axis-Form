@@ -76,11 +76,13 @@ if (!function_exists('cloudinary_upload')) {
      * @return array|false
      */
     function cloudinary_upload($filePath, $options = []) {
-        $cloudName = env('CLOUDINARY_CLOUD_NAME');
-        $apiKey = env('CLOUDINARY_API_KEY');
-        $apiSecret = env('CLOUDINARY_API_SECRET');
+        // Use config() which reads from environment variables properly
+        $cloudName = config('cloudinary.cloud_name') ?? env('CLOUDINARY_CLOUD_NAME');
+        $apiKey = config('cloudinary.api_key') ?? env('CLOUDINARY_API_KEY');
+        $apiSecret = config('cloudinary.api_secret') ?? env('CLOUDINARY_API_SECRET');
         
         if (empty($cloudName) || empty($apiKey) || empty($apiSecret)) {
+            \Log::error('Cloudinary credentials missing');
             return false;
         }
         
@@ -130,8 +132,15 @@ if (!function_exists('cloudinary_upload')) {
             $GLOBALS['cloudinary_last_error'] = [
                 'curl_error' => $curlError,
                 'http_code' => $httpCode,
-                'response' => $response
+                'response' => $response,
+                'url' => $url,
+                'cloudinary_config' => [
+                    'cloud_name' => $cloudName,
+                    'has_api_key' => !empty($apiKey),
+                    'has_api_secret' => !empty($apiSecret),
+                ]
             ];
+            \Log::error('Cloudinary upload failed', $GLOBALS['cloudinary_last_error']);
             return false;
         }
         

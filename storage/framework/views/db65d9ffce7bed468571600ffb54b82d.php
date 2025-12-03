@@ -14,7 +14,6 @@
     
     <!-- Bootstrap CSS -->
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
-    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.0/font/bootstrap-icons.css">
     
     <!-- Sidebar Icon CSS -->
     <link rel="stylesheet" href="<?php echo e(asset('css/sidebar-icon.css')); ?>?v=<?php echo e(time()); ?>">
@@ -36,6 +35,7 @@
         .layout-container {
             display: flex;
             min-height: 100vh;
+            width: 100%;
         }
 
         /* Sidebar styles moved to sidebar-icon.css */
@@ -172,11 +172,23 @@
             transform: scale(1.1);
         }
 
+        /* Main Content Container */
+        .main-content {
+            display: flex;
+            flex-direction: column;
+            flex: 1;
+            min-height: 100%;
+        }
+
         /* Content Area */
         .content-wrapper {
             flex: 1;
             padding: 20px 20px;
-            overflow-y: auto;
+        }
+
+        /* Footer - stick to bottom */
+        .footer {
+            flex-shrink: 0;
         }
 
         /* Mobile Responsive */
@@ -299,7 +311,7 @@
             </div>
 
             <div id="panel-cart" class="sidebar-panel" aria-hidden="true">
-                <div>Giỏ hàng</div>
+                <div style="font-weight:600;margin-bottom:12px;color:#333">🛒 Giỏ hàng</div>
                 <div id="cartPanelContent" style="margin-top:16px">Đang tải...</div>
             </div>
 
@@ -308,6 +320,13 @@
                 <div style="margin-top:16px">
                     <?php if(auth()->guard()->check()): ?>
                         <div style="margin-bottom:12px;color:#1a202c;font-weight:500">Xin chào, <?php echo e(Auth::user()->full_name); ?>!</div>
+                        
+                        <?php if(Auth::user()->email === 'thaivantai17@gmail.com' || Auth::user()->hasRole('admin')): ?>
+                            <a href="<?php echo e(route('admin.dashboard')); ?>" style="margin-bottom:12px;display:block;color:#e74c3c;font-weight:600">
+                                <i class="bi bi-speedometer2" style="margin-right:6px"></i>Admin Dashboard
+                            </a>
+                        <?php endif; ?>
+                        
                         <a href="<?php echo e(route('profile.show')); ?>">
                             <i class="bi bi-person-circle" style="margin-right:6px"></i>Hồ sơ của tôi
                         </a>
@@ -333,6 +352,7 @@
             <!-- Footer -->
             <?php echo $__env->make('footer', array_diff_key(get_defined_vars(), ['__data' => 1, '__path' => 1]))->render(); ?>
         </div>
+        
     </div>
 
     <!-- Login & Register Modal Components -->
@@ -380,7 +400,7 @@
             </p>
         </div>
     </div>
-
+    
     <style>
         .login-required-modal {
             position: fixed;
@@ -679,6 +699,49 @@
             document.getElementById('sidebar').classList.toggle('active');
         });
 
+        // Global cart cache variables using localStorage for persistence across page reloads
+        const CART_CACHE_KEY = 'axis_cart_cache';
+        const CART_CACHE_TIME_KEY = 'axis_cart_cache_time';
+        const CART_CACHE_DURATION = 30000; // 30 seconds cache
+
+        // Helper functions to manage cart cache
+        window.getCartCache = function() {
+            try {
+                const cached = localStorage.getItem(CART_CACHE_KEY);
+                const cacheTime = parseInt(localStorage.getItem(CART_CACHE_TIME_KEY) || 0);
+                const now = Date.now();
+                
+                if (cached && (now - cacheTime) < CART_CACHE_DURATION) {
+                    console.log('📦 Using cached cart data from localStorage');
+                    return cached;
+                }
+                return null;
+            } catch(e) {
+                console.error('Error reading cart cache:', e);
+                return null;
+            }
+        };
+
+        window.setCartCache = function(html) {
+            try {
+                localStorage.setItem(CART_CACHE_KEY, html);
+                localStorage.setItem(CART_CACHE_TIME_KEY, Date.now().toString());
+                console.log('💾 Cart cache saved to localStorage');
+            } catch(e) {
+                console.error('Error saving cart cache:', e);
+            }
+        };
+
+        window.clearCartCache = function() {
+            try {
+                localStorage.removeItem(CART_CACHE_KEY);
+                localStorage.removeItem(CART_CACHE_TIME_KEY);
+                console.log('🧹 Cart cache cleared from localStorage');
+            } catch(e) {
+                console.error('Error clearing cart cache:', e);
+            }
+        };
+
         // Sidebar panel toggles (search, cart, user) with focus-trap and mobile drawer handling
         (function(){
             const toggles = document.querySelectorAll('.js-panel-toggle');
@@ -927,6 +990,7 @@
             panels.forEach(p => p.addEventListener('click', function(e){ e.stopPropagation(); }));
 
             // cart loader
+            // cart loader with localStorage cache - improved version
             function loadCartPanel(){
                 console.log('🔄 loadCartPanel called');
                 const container = document.getElementById('cartPanelContent');
@@ -934,35 +998,85 @@
                     console.error('❌ cartPanelContent not found');
                     return;
                 }
-                container.innerHTML = 'Đang tải...';
+
+                // Try to use cached cart first (check localStorage)
+                const cachedCart = window.getCartCache();
+                if (cachedCart) {
+                    console.log('✅ Rendering cached cart from localStorage');
+                    container.innerHTML = cachedCart;
+                    // Don't return - also fetch in background to update cache silently
+                    fetchCartInBackground();
+                    return;
+                }
+
+                // If no cache, show loading and fetch
+                console.log('📡 No cache, fetching from server...');
+                container.innerHTML = '<div style="padding:20px;text-align:center;color:#999">Đang tải...</div>';
+                fetchCartFromServer(true);
+            }
+
+            // Fetch cart from server
+            function fetchCartFromServer(showLoading = false) {
                 fetch('<?php echo e(route("cart.get")); ?>')
                     .then(r => r.json())
                     .then(data => {
-                        console.log('✅ Cart data loaded:', data);
+                        console.log('✅ Cart data loaded from server:', data);
+                        const container = document.getElementById('cartPanelContent');
+                        if (!container) return;
+
                         if (data.success && data.html) {
                             container.innerHTML = data.html;
+                            window.setCartCache(data.html);
                             document.getElementById('cartCount') && (document.getElementById('cartCount').textContent = data.cartCount || '0');
                         } else {
-                            container.innerHTML = data.html || '<div>Không có sản phẩm</div>';
+                            const emptyHtml = data.html || '<div style="padding:20px;text-align:center;color:#999">Không có sản phẩm</div>';
+                            container.innerHTML = emptyHtml;
+                            window.setCartCache(emptyHtml);
                             document.getElementById('cartCount') && (document.getElementById('cartCount').textContent = data.cartCount || '0');
                         }
                     })
                     .catch(err => {
-                        container.innerHTML = '<div>Lỗi khi tải giỏ hàng</div>';
+                        const container = document.getElementById('cartPanelContent');
+                        if (container) {
+                            container.innerHTML = '<div style="padding:20px;color:#e74c3c">Lỗi khi tải giỏ hàng</div>';
+                        }
                         console.error('❌ Load cart error', err);
                     });
+            }
+
+            // Fetch cart in background without showing loading
+            function fetchCartInBackground() {
+                console.log('🔄 Fetching cart in background...');
+                fetch('<?php echo e(route("cart.get")); ?>')
+                    .then(r => r.json())
+                    .then(data => {
+                        if (data.success && data.html) {
+                            window.setCartCache(data.html);
+                            // Update display if container exists and panel is open
+                            const container = document.getElementById('cartPanelContent');
+                            const panel = document.getElementById('panel-cart');
+                            if (container && panel && panel.classList.contains('open')) {
+                                container.innerHTML = data.html;
+                            }
+                        }
+                        document.getElementById('cartCount') && (document.getElementById('cartCount').textContent = data.cartCount || '0');
+                    })
+                    .catch(err => console.error('❌ Background cart fetch error', err));
             }
             
             // Make loadCartPanel globally accessible
             window.loadCartPanel = loadCartPanel;
 
-            // Function to reload mini cart - wrapper for loadCartPanel
+            // Function to reload mini cart - clears cache and reloads
             window.reloadMiniCart = function() {
-                console.log('🔄 reloadMiniCart called, delegating to loadCartPanel');
-                if (typeof window.loadCartPanel === 'function') {
-                    window.loadCartPanel();
+                console.log('🔄 reloadMiniCart called, clearing cache and fetching fresh');
+                window.clearCartCache(); // Clear localStorage cache
+                const container = document.getElementById('cartPanelContent');
+                if (container) {
+                    container.innerHTML = '<div style="padding:20px;text-align:center;color:#999">Đang cập nhật...</div>';
+                    fetchCartFromServer(true);
                 } else {
-                    console.error('❌ loadCartPanel not available');
+                    console.log('Panel not open, cache will be cleared for next open');
                 }
             };
 
@@ -1471,8 +1585,6 @@
         window.handleIncreaseQty = handleIncreaseQty;
         window.handleDecreaseQty = handleDecreaseQty;
         window.handleRemoveItem = handleRemoveItem;
-        // window.showNotification already exposed above
-        window.loadCartPanel = loadCartPanel;
         window.openLoginModal = openLoginModal;
         window.openRegisterModal = openRegisterModal;
 

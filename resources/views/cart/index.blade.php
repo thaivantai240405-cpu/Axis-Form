@@ -165,7 +165,11 @@
                             @foreach($cart as $productId => $item)
                                 <div class="summary-item" data-product-id="{{ $productId }}">
                                     <div class="summary-item-image">
-                                        <img src="{{ asset('img/products/' . $item['anh_sanpham']) }}" alt="{{ $item['ten_sanpham'] }}">
+                                        @if(strpos($item['anh_sanpham'], 'http') === 0)
+                                            <img src="{{ $item['anh_sanpham'] }}" alt="{{ $item['ten_sanpham'] }}">
+                                        @else
+                                            <img src="{{ asset('img/products/' . $item['anh_sanpham']) }}" alt="{{ $item['ten_sanpham'] }}">
+                                        @endif
                                         <span class="item-quantity-badge">{{ $item['quantity'] }}</span>
                                     </div>
                                     <div class="summary-item-details">
@@ -299,25 +303,56 @@
             })
             .then(response => response.json())
             .then(data => {
+                console.log('Remove response:', data, 'productId:', productId); // Debug log
                 if (data.success) {
-                    // Xóa item khỏi DOM
-                    const cartItem = document.querySelector(`[data-product-id="${productId}"]`);
-                    cartItem.remove();
+                    // Xóa tất cả items với data-product-id này (có thể là multiple)
+                    let removed = false;
+                    
+                    // Try to find by data-product-id
+                    const cartItems = document.querySelectorAll(`[data-product-id="${productId}"]`);
+                    if (cartItems.length > 0) {
+                        cartItems.forEach(item => {
+                            item.style.opacity = '0.5';
+                            setTimeout(() => item.remove(), 300);
+                        });
+                        removed = true;
+                    }
+                    
+                    // Nếu không tìm thấy, thử tìm closest cart item
+                    if (!removed) {
+                        const allSummaryItems = document.querySelectorAll('.summary-item');
+                        allSummaryItems.forEach(item => {
+                            if (item.dataset.productId == productId) {
+                                item.style.opacity = '0.5';
+                                setTimeout(() => item.remove(), 300);
+                                removed = true;
+                            }
+                        });
+                    }
+                    
+                    console.log('Item removed:', removed, 'Items count:', document.querySelectorAll('.summary-item').length);
                     
                     // Cập nhật tổng tiền
-                    document.querySelector('.total-price').textContent = 
-                        new Intl.NumberFormat('vi-VN').format(data.cartTotal) + '₫';
+                    const finalPrice = document.querySelector('.final-price-wrapper .final-price');
+                    if (finalPrice) {
+                        finalPrice.textContent = new Intl.NumberFormat('vi-VN').format(data.cartTotal) + '₫';
+                    }
                     
                     // Cập nhật số lượng ở header
                     updateCartCount(data.cartCount);
                     
-                    // Nếu giỏ hàng trống, reload trang
+                    // Nếu giỏ hàng trống, reload trang sau 500ms
                     if (data.cartCount === 0) {
-                        location.reload();
+                        setTimeout(() => location.reload(), 500);
                     }
+                } else {
+                    alert('Lỗi: ' + (data.message || 'Không thể xóa sản phẩm'));
                 }
             })
-            .catch(error => console.error('Error:', error));
+            .catch(error => {
+                console.error('Error:', error);
+                alert('Lỗi khi xóa sản phẩm. Vui lòng thử lại.');
+            });
         }
         
         // Hàm cập nhật số lượng ở header

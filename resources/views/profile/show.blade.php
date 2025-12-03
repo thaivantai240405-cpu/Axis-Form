@@ -9,7 +9,11 @@
         <aside class="profile-sidebar">
             <div class="profile-user-card">
                 <div class="profile-avatar-large">
-                    {{ strtoupper(substr($user->full_name, 0, 1)) }}
+                    @if($user->avatar)
+                        <img src="{{ $user->avatar }}" alt="{{ $user->full_name }}" style="width: 100%; height: 100%; object-fit: cover; border-radius: 50%;">
+                    @else
+                        {{ strtoupper(substr($user->full_name, 0, 1)) }}
+                    @endif
                 </div>
                 <h3 class="profile-user-name">{{ $user->full_name }}</h3>
                 <p class="profile-user-email">{{ $user->email }}</p>

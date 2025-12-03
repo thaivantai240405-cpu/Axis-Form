@@ -78,7 +78,7 @@
     <div class="wireframe-product-actions">
         <!-- Secondary Button - Add to Cart -->
         <button class="wireframe-btn wireframe-btn-secondary" onclick="event.preventDefault(); addToCartWireframe({{ $product->id }})">
-            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
                 <circle cx="9" cy="21" r="1"></circle>
                 <circle cx="20" cy="21" r="1"></circle>
                 <path d="M1 1h4l2.68 13.39a2 2 0 0 0 2 1.61h9.72a2 2 0 0 0 2-1.61L23 6H6"></path>
@@ -88,7 +88,7 @@
 
         <!-- Primary Button - Buy Now -->
         <button class="wireframe-btn wireframe-btn-primary" onclick="event.preventDefault(); buyNowWireframe({{ $product->id }})">
-            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
                 <path d="M3 3h2l.4 2M7 13h10l4-8H5.4M7 13L5.4 5M7 13l-2.293 2.293c-.63.63-.184 1.707.707 1.707H17m0 0a2 2 0 100 4 2 2 0 000-4zm-8 2a2 2 0 11-4 0 2 2 0 014 0z"></path>
             </svg>
             Mua ngay
@@ -100,23 +100,23 @@
     /* Wireframe Product Card - FIXED SIZE */
     .wireframe-product-card {
         background: white;
-        border-radius: 16px;
+        border-radius: 10px;
         overflow: hidden;
         display: flex;
         flex-direction: column;
         height: 100%;
         width: 100%;
-        max-width: 320px;
-        min-height: 450px;
-        box-shadow: 0 4px 12px rgba(0,0,0,0.08), 0 2px 4px rgba(0,0,0,0.04);
+        max-width: 258px;
+        min-height: 362px;
+        box-shadow: 0 3px 8px rgba(0,0,0,0.08), 0 1px 3px rgba(0,0,0,0.04);
     }
 
     /* Product Image - FIXED RATIO */
     .wireframe-product-image {
         width: 100%;
-        height: 200px;
+        height: 161px;
         background: #f5f5f5;
-        border-radius: 16px 16px 0 0;
+        border-radius: 10px 10px 0 0;
         overflow: hidden;
         position: relative;
         flex-shrink: 0;
@@ -141,21 +141,21 @@
     /* Badges */
     .wireframe-badges {
         position: absolute;
-        top: 12px;
-        left: 12px;
+        top: 8px;
+        left: 8px;
         display: flex;
-        gap: 8px;
+        gap: 5px;
         z-index: 2;
     }
 
     .wireframe-badge {
-        padding: 4px 10px;
-        border-radius: 6px;
-        font-size: 11px;
+        padding: 3px 7px;
+        border-radius: 4px;
+        font-size: 9px;
         font-weight: 700;
         text-transform: uppercase;
-        letter-spacing: 0.5px;
-        box-shadow: 0 2px 4px rgba(0, 0, 0, 0.15);
+        letter-spacing: 0.3px;
+        box-shadow: 0 1px 3px rgba(0, 0, 0, 0.15);
     }
 
     .wireframe-badge-new {
@@ -170,16 +170,16 @@
 
     /* Product Info */
     .wireframe-product-info {
-        padding: 20px;
+        padding: 14px;
         flex: 1;
         display: flex;
         flex-direction: column;
-        gap: 8px;
+        gap: 6px;
     }
 
-    /* Headline - Product Name (18px) */
+    /* Headline - Product Name */
     .wireframe-product-name {
-        font-size: 18px;
+        font-size: 15px;
         font-weight: 700;
         color: #1a1a1a;
         margin: 0;
@@ -200,26 +200,19 @@
         color: #5dade2;
     }
 
-    /* Subheadline - Category (13px) */
+    /* Subheadline - Category */
     .wireframe-product-category {
-        font-size: 13px;
+        font-size: 11.5px;
         font-weight: 500;
         color: #666;
         margin: 0;
         text-transform: uppercase;
-        letter-spacing: 0.5px;
+        letter-spacing: 0.3px;
     }
 
-    /* Description (12px) */
+    /* Description - HIDDEN */
     .wireframe-product-description {
-        font-size: 12px;
-        color: #999;
-        line-height: 1;
-        margin: 3px 0px;
-        display: -webkit-box;
-        -webkit-line-clamp: 3;
-        -webkit-box-orient: vertical;
-        overflow: hidden;
+        display: none;
     }
 
     /* Price */
@@ -227,13 +220,13 @@
         margin-top: auto;
         display: flex;
         align-items: center;
-        gap: 12px;
-        padding-top: 12px;
+        gap: 9px;
+        padding-top: 9px;
     }
 
     .wireframe-price-current,
     .wireframe-price-sale {
-        font-size: 22px;
+        font-size: 17px;
         font-weight: 700;
         color: #1a1a1a;
     }
@@ -243,32 +236,32 @@
     }
 
     .wireframe-price-regular {
-        font-size: 16px;
+        font-size: 14px;
         color: #999;
         text-decoration: line-through;
     }
 
     /* Action Buttons */
     .wireframe-product-actions {
-        padding: 0 20px 20px;
+        padding: 0 14px 14px;
         display: flex;
-        gap: 12px;
+        gap: 9px;
     }
 
-    /* Button Base (14px) */
+    /* Button Base */
     .wireframe-btn {
         flex: 1;
-        padding: 12px 16px;
+        padding: 9px 11px;
         border: none;
-        border-radius: 12px;
-        font-size: 14px;
+        border-radius: 8px;
+        font-size: 12.5px;
         font-weight: 600;
         cursor: pointer;
         transition: all 0.3s ease;
         display: inline-flex;
         align-items: center;
         justify-content: center;
-        gap: 8px;
+        gap: 6px;
         position: relative;
         overflow: hidden;
     }
@@ -334,42 +327,114 @@
         transform: translateY(0);
     }
 
-    /* Responsive */
+    /* Mobile First Responsive */
     @media (max-width: 768px) {
+        .wireframe-product-card {
+            max-width: 100%;
+            min-height: 322px;
+            border-radius: 8px;
+        }
+
+        .wireframe-product-image {
+            height: 138px;
+        }
+
+        .wireframe-product-info {
+            padding: 11.5px;
+            gap: 5px;
+        }
+
         .wireframe-product-name {
-            font-size: 20px;
+            font-size: 12.5px;
+            min-height: 32px;
+            -webkit-line-clamp: 2;
         }
 
         .wireframe-product-category {
-            font-size: 14px;
+            font-size: 10px;
         }
 
         .wireframe-product-description {
-            font-size: 13px;
+            display: none;
+        }
+
+        .wireframe-product-price {
+            padding-top: 7px;
+            gap: 7px;
         }
 
         .wireframe-price-current,
         .wireframe-price-sale {
-            font-size: 24px;
+            font-size: 15px;
+        }
+
+        .wireframe-price-regular {
+            font-size: 11.5px;
+        }
+
+        .wireframe-product-actions {
+            padding: 0 11.5px 11.5px;
+            gap: 7px;
         }
 
         .wireframe-btn {
-            font-size: 14px;
-            padding: 12px 16px;
+            font-size: 11.5px;
+            padding: 8px 9px;
+            border-radius: 6px;
+            gap: 5px;
         }
 
-        .wireframe-product-actions {
-            flex-direction: column;
+        .wireframe-btn svg {
+            width: 14px;
+            height: 14px;
+        }
+
+        .wireframe-badges {
+            top: 6px;
+            left: 6px;
+            gap: 4px;
+        }
+
+        .wireframe-badge {
+            padding: 2px 5px;
+            font-size: 8px;
         }
     }
 
-    @media (max-width: 576px) {
-        .wireframe-product-info {
-            padding: 16px;
+    @media (max-width: 480px) {
+        .wireframe-product-card {
+            min-height: 299px;
         }
 
-        .wireframe-product-actions {
-            padding: 0 16px 16px;
+        .wireframe-product-image {
+            height: 115px;
+        }
+
+        .wireframe-product-info {
+            padding: 9px;
+        }
+
+        .wireframe-product-name {
+            font-size: 11.5px;
+            min-height: 30px;
+        }
+
+        .wireframe-product-category {
+            font-size: 9px;
+        }
+
+        .wireframe-product-description {
+            display: none;
+        }
+
+        .wireframe-price-current,
+        .wireframe-price-sale {
+            font-size: 14px;
+        }
+
+        .wireframe-btn {
+            font-size: 10px;
+            padding: 7px;
         }
     }
 </style>

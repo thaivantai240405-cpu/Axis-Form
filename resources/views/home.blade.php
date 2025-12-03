@@ -3,37 +3,46 @@
 @section('title', 'Trang chủ - Axis & Form')
 
 @section('content')
+<!-- Promotional Modal -->
+@if(isset($promoPopup) && $promoPopup)
+    @include('components.promo-modal', ['popup' => $promoPopup])
+@endif
+
 <!-- Hero Banner Slider -->
 <section class="hero-slider">
     <div class="slider-container">
         <div class="slider-wrapper" id="heroSlider">
-            <div class="slide active">
-                <img src="{{ asset('img/banner1.jpg') }}" alt="Banner 1">
-                <div class="slide-content">
-                    <h2>Nội thất hiện đại</h2>
-                    <p>Thiết kế sang trọng cho không gian sống của bạn</p>
-                    <a href="{{ route('products.index') }}" class="btn-explore">Khám phá ngay</a>
+            @if(isset($heroBanners) && $heroBanners->count() > 0)
+                @foreach($heroBanners as $index => $banner)
+                    <div class="slide {{ $index === 0 ? 'active' : '' }}">
+                        @if($banner->link)
+                            <a href="{{ $banner->link }}">
+                                <img src="{{ $banner->image_path }}" alt="{{ $banner->title ?? 'Banner ' . ($index + 1) }}">
+                            </a>
+                        @else
+                            <img src="{{ $banner->image_path }}" alt="{{ $banner->title ?? 'Banner ' . ($index + 1) }}">
+                        @endif
+                        @if($banner->title)
+                            <div class="slide-content">
+                                <h2>{{ $banner->title }}</h2>
+                            </div>
+                        @endif
+                    </div>
+                @endforeach
+            @else
+                <!-- Fallback banners if no data in database -->
+                <div class="slide active">
+                    <img src="{{ asset('img/banner1.jpg') }}" alt="Banner 1">
+                    <div class="slide-content">
+                        <h2>Nội thất hiện đại</h2>
+                        <p>Thiết kế sang trọng cho không gian sống của bạn</p>
+                        <a href="{{ route('products.index') }}" class="btn-explore">Khám phá ngay</a>
+                    </div>
                 </div>
-            </div>
-            <div class="slide">
-                <img src="{{ asset('img/banner2.jpg') }}" alt="Banner 2">
-                <div class="slide-content">
-                    <h2>Chất lượng cao cấp</h2>
-                    <p>Sản phẩm được chọn lọc kỹ càng</p>
-                    <a href="{{ route('products.index') }}" class="btn-explore">Xem thêm</a>
-                </div>
-            </div>
-            <div class="slide">
-                <img src="{{ asset('img/banner3.jpg') }}" alt="Banner 3">
-                <div class="slide-content">
-                    
-                    <h2>Phong cách tối giản</h2>
-                    <p>Đơn giản nhưng đầy tinh tế</p>
-                    <a href="{{ route('products.index') }}" class="btn-explore">Mua ngay</a>
-                </div>
-            </div>
+            @endif
         </div>
         
+        @if(isset($heroBanners) && $heroBanners->count() > 1)
         <button class="slider-btn prev" onclick="changeSlide(-1)">
             <i class="bi bi-chevron-left"></i>
         </button>
@@ -42,10 +51,11 @@
         </button>
         
         <div class="slider-dots">
-            <span class="dot active" onclick="goToSlide(0)"></span>
-            <span class="dot" onclick="goToSlide(1)"></span>
-            <span class="dot" onclick="goToSlide(2)"></span>
+            @foreach($heroBanners as $index => $banner)
+                <span class="dot {{ $index === 0 ? 'active' : '' }}" onclick="goToSlide({{ $index }})"></span>
+            @endforeach
         </div>
+        @endif
     </div>
 </section>
 
@@ -80,28 +90,28 @@
     
     <div class="room-grid">
         <div class="room-card">
-            <img src="{{ asset('img/rooms/living-room.jpg') }}" alt="Phòng khách">
+            <img src="{{ asset('img/banner2.jpg') }}" alt="Phòng khách">
             <div class="room-overlay">
                 <h3>Phòng khách</h3>
                 <a href="{{ route('products.index', ['category' => 'Phòng khách']) }}" class="btn-room">Xem ngay</a>
             </div>
         </div>
         <div class="room-card">
-            <img src="{{ asset('img/rooms/bedroom.jpg') }}" alt="Phòng ngủ">
+            <img src="{{ asset('img/banner1.jpg') }}" alt="Phòng ngủ">
             <div class="room-overlay">
                 <h3>Phòng ngủ</h3>
                 <a href="{{ route('products.index', ['category' => 'Phòng ngủ']) }}" class="btn-room">Xem ngay</a>
             </div>
         </div>
         <div class="room-card">
-            <img src="{{ asset('img/rooms/dining.jpg') }}" alt="Phòng ăn">
+            <img src="{{ asset('img/banner3.jpg') }}" alt="Phòng ăn">
             <div class="room-overlay">
                 <h3>Phòng ăn</h3>
                 <a href="{{ route('products.index', ['category' => 'Phòng bếp']) }}" class="btn-room">Xem ngay</a>
             </div>
         </div>
         <div class="room-card">
-            <img src="{{ asset('img/rooms/office.jpg') }}" alt="Phòng làm việc">
+            <img src="{{ asset('img/banner4.jpg') }}" alt="Phòng làm việc">
             <div class="room-overlay">
                 <h3>Phòng làm việc</h3>
                 <a href="{{ route('products.index', ['category' => 'Văn phòng']) }}" class="btn-room">Xem ngay</a>
@@ -150,67 +160,72 @@
 
 @push('styles')
 <link rel="stylesheet" href="{{ asset('css/home-products.css') }}?v={{ time() }}">
-<link rel="stylesheet" href="{{ asset('css/quick-view.css') }}">
+<link rel="stylesheet" href="{{ asset('css/quick-view.css') }}?v={{ time() }}">
 <style>
     /* Wireframe Grid Layout - Fixed card size */
     .wireframe-products-grid {
         display: grid !important;
-        grid-template-columns: repeat(auto-fit, 320px) !important;
-        gap: 24px;
+        grid-template-columns: repeat(auto-fit, 258px) !important;
+        gap: 20px;
         padding: 0 !important;
         overflow-x: visible !important;
-        justify-content: start;
+        justify-content: center;
+        justify-items: center;
     }
 
     /* NO change when sidebar expands - cards stay same size */
     body:has(.sidebar:hover:not(.sidebar-locked)) .wireframe-products-grid,
     body:has(.sidebar.sidebar-locked) .wireframe-products-grid {
-        grid-template-columns: repeat(auto-fit, 320px) !important;
-        gap: 24px;
+        grid-template-columns: repeat(auto-fit, 258px) !important;
+        gap: 20px;
     }
 
     @media (max-width: 1400px) {
         .wireframe-products-grid {
-            grid-template-columns: repeat(auto-fit, 300px) !important;
-            gap: 20px;
+            grid-template-columns: repeat(auto-fit, 242px) !important;
+            gap: 16px;
+            justify-content: center;
         }
         
         body:has(.sidebar:hover:not(.sidebar-locked)) .wireframe-products-grid,
         body:has(.sidebar.sidebar-locked) .wireframe-products-grid {
-            grid-template-columns: repeat(auto-fit, 300px) !important;
+            grid-template-columns: repeat(auto-fit, 242px) !important;
         }
     }
 
     @media (max-width: 1200px) {
         .wireframe-products-grid {
-            grid-template-columns: repeat(auto-fit, 280px) !important;
-            gap: 18px;
+            grid-template-columns: repeat(auto-fit, 225px) !important;
+            gap: 15px;
+            justify-content: center;
         }
     }
 
     @media (max-width: 768px) {
         .wireframe-products-grid {
-            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)) !important;
-            gap: 16px;
+            grid-template-columns: repeat(auto-fit, minmax(161px, 1fr)) !important;
+            gap: 13px;
+            justify-content: center;
         }
     }
 
     @media (max-width: 576px) {
         .wireframe-products-grid {
             grid-template-columns: 1fr !important;
-            gap: 16px;
+            gap: 11px;
+            justify-content: center;
         }
     }
 
     .hero-slider {
-        margin-bottom: 150px;
-        border-radius: 10px;
+        margin-bottom: 50px;
+        border-radius: 12px;
         overflow: hidden;
     }
 
     .slider-container {
         position: relative;
-        height: 700px;
+        height: 480px;
         overflow: hidden;
         background: #f0f0f0;
     }
@@ -252,14 +267,14 @@
     }
 
     .slide-content h2 {
-        font-size: 48px;
+        font-size: 42px;
         font-weight: 700;
-        margin-bottom: 15px;
+        margin-bottom: 12px;
     }
 
     .slide-content p {
-        font-size: 20px;
-        margin-bottom: 25px;
+        font-size: 18px;
+        margin-bottom: 20px;
     }
 
     .btn-explore {
@@ -271,6 +286,9 @@
         border-radius: 25px;
         font-weight: 600;
         transition: all 0.3s;
+        position: relative;
+        z-index: 2;
+        box-shadow: 0 4px 12px rgba(0,0,0,0.3);
     }
 
     .btn-explore:hover {
@@ -283,30 +301,58 @@
         position: absolute;
         top: 50%;
         transform: translateY(-50%);
-        background: rgba(255,255,255,0.9);
+        background: rgba(255,255,255,0.95);
         border: none;
-        width: 50px;
-        height: 50px;
-        border-radius: 50%;
+        width: 48px;
+        height: 48px;
+        border-radius: 8px;
         cursor: pointer;
         z-index: 3;
-        transition: all 0.3s;
+        transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
         display: flex;
         align-items: center;
         justify-content: center;
+        box-shadow: 0 2px 8px rgba(0,0,0,0.1);
     }
 
     .slider-btn:hover {
         background: white;
-        box-shadow: 0 5px 15px rgba(0,0,0,0.2);
+        box-shadow: 0 6px 20px rgba(0,0,0,0.15);
+        transform: translateY(-50%) scale(1.05);
     }
 
-    .slider-btn.prev { left: 10px; opacity: 40%;border-radius:5px;}
-    .slider-btn.next { right: 10px; opacity: 40%;border-radius:5px;}
+    .slider-btn:active {
+        transform: translateY(-50%) scale(0.98);
+    }
+
+    .slider-btn.prev { 
+        left: 16px;
+        opacity: 0.8;
+    }
+    
+    .slider-btn.next { 
+        right: 16px;
+        opacity: 0.8;
+    }
+
+    .slider-btn::before {
+        content: '';
+        width: 6px;
+        height: 10px;
+        border-right: 2.5px solid #333;
+        border-top: 2.5px solid #333;
+    }
+
+    .slider-btn.prev::before {
+        transform: rotate(-135deg) translateX(1px);
+    }
+
+    .slider-btn.next::before {
+        transform: rotate(45deg) translateX(-1px);
+    }
 
     .slider-btn i {
-        font-size: 24px;
-        color: #333;
+        display: none;
     }
 
     .slider-dots {
@@ -335,6 +381,174 @@
     }
 
     /* Product styles are in home-products.css */
+
+    /* Mobile Responsive - Priority */
+    @media (max-width: 768px) {
+        .hero-slider {
+            margin-bottom: 30px;
+            border-radius: 8px;
+        }
+
+        .slider-container {
+            height: 280px;
+        }
+
+        .slide-content {
+            left: 20px;
+            top: 50%;
+            max-width: 85%;
+        }
+
+        .slide-content h2 {
+            font-size: 22px;
+            margin-bottom: 8px;
+            line-height: 1.2;
+        }
+
+        .slide-content p {
+            font-size: 13px;
+            margin-bottom: 10px;
+            line-height: 1.4;
+        }
+
+        .btn-explore {
+            padding: 10px 24px;
+            font-size: 14px;
+            border-radius: 20px;
+            display: inline-block;
+            white-space: nowrap;
+        }
+
+        .slider-btn {
+            width: 36px;
+            height: 36px;
+        }
+
+        .slider-dots {
+            bottom: 12px;
+        }
+
+        .dot {
+            width: 8px;
+            height: 8px;
+        }
+
+        .dot.active {
+            width: 20px;
+        }
+
+        .wireframe-products-grid {
+            grid-template-columns: repeat(2, 1fr) !important;
+            gap: 12px !important;
+            justify-content: center !important;
+        }
+
+        .product-section {
+            margin-bottom: 60px;
+        }
+
+        .section-title {
+            font-size: 18px;
+        }
+
+        .room-grid {
+            grid-template-columns: 1fr;
+            gap: 16px;
+        }
+
+        .room-card {
+            height: 200px;
+        }
+    }
+
+    /* Small Mobile */
+    @media (max-width: 480px) {
+        body {
+            -webkit-tap-highlight-color: rgba(0,0,0,0.1);
+        }
+
+        .slider-container {
+            height: 220px;
+        }
+
+        .slide-content {
+            left: 16px;
+            top: 50%;
+        }
+
+        .slide-content h2 {
+            font-size: 18px;
+            margin-bottom: 6px;
+        }
+
+        .slide-content p {
+            font-size: 12px;
+            margin-bottom: 8px;
+            display: -webkit-box;
+            -webkit-line-clamp: 2;
+            -webkit-box-orient: vertical;
+            overflow: hidden;
+        }
+
+        .btn-explore {
+            padding: 8px 20px;
+            font-size: 13px;
+            border-radius: 18px;
+        }
+
+        .wireframe-products-grid {
+            gap: 10px !important;
+            justify-content: center !important;
+        }
+
+        .product-section {
+            margin-bottom: 40px;
+        }
+
+        .section-header {
+            padding: 0 12px;
+            margin-bottom: 16px;
+        }
+
+        .section-title {
+            font-size: 16px;
+        }
+
+        .section-nav {
+            gap: 8px;
+        }
+
+        .nav-btn {
+            width: 32px;
+            height: 32px;
+            font-size: 14px;
+        }
+
+        .room-card {
+            height: 180px;
+            border-radius: 10px;
+        }
+
+        .room-overlay h3 {
+            font-size: 18px;
+        }
+
+        .btn-room {
+            padding: 8px 20px;
+            font-size: 13px;
+        }
+    }
+
+    /* Very Small Mobile - Landscape */
+    @media (max-width: 375px) {
+        .slider-container {
+            height: 200px;
+        }
+
+        .section-title {
+            font-size: 15px;
+        }
+    }
 
     .room-section {
         margin-bottom: 50px;

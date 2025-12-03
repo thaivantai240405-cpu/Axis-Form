@@ -120,6 +120,32 @@ Route::middleware(['auth', 'admin'])->prefix('admin')->group(function () {
         return redirect()->back()->with('success', "Cập nhật tồn kho: {$product->ten_sanpham} → {$quantity} sản phẩm ($changeText)");
     })->name('admin.inventory.update');
     
+    // Admin: Quản lý hình ảnh (Banner, Popup, Flash Sale)
+    Route::resource('images', \App\Http\Controllers\Admin\ImageManagementController::class)->parameters([
+        'images' => 'id'
+    ])->names([
+        'index' => 'admin.images.index',
+        'create' => 'admin.images.create',
+        'store' => 'admin.images.store',
+        'edit' => 'admin.images.edit',
+        'update' => 'admin.images.update',
+        'destroy' => 'admin.images.destroy',
+    ]);
+    Route::patch('/images/{id}/toggle', [\App\Http\Controllers\Admin\ImageManagementController::class, 'toggleActive'])
+        ->name('admin.images.toggle');
+    
+    // Admin: Quản lý Flash Sale
+    Route::resource('flash-sales', \App\Http\Controllers\Admin\FlashSaleController::class)->names([
+        'index' => 'admin.flash-sales.index',
+        'create' => 'admin.flash-sales.create',
+        'store' => 'admin.flash-sales.store',
+        'edit' => 'admin.flash-sales.edit',
+        'update' => 'admin.flash-sales.update',
+        'destroy' => 'admin.flash-sales.destroy',
+    ]);
+    Route::patch('/flash-sales/{id}/toggle', [\App\Http\Controllers\Admin\FlashSaleController::class, 'toggle'])
+        ->name('admin.flash-sales.toggle');
+    
     // Admin: Quản lý đơn hàng - Optimized
     Route::get('/orders', function () {
         $statusFilter = request('status');
@@ -231,6 +257,10 @@ Route::middleware(['auth', 'admin'])->prefix('admin')->group(function () {
 });
 
 Route::get('/', function () {
+    // Lấy hình ảnh từ database
+    $heroBanners = \App\Models\SiteImage::getBanners();
+    $promoPopup = \App\Models\SiteImage::getPopup();
+    
     // Lấy sản phẩm bán chạy
     $sanphamBanChay = \App\Models\Product::select(['id', 'ten_sanpham', 'anh_sanpham', 'loai_sanpham', 'thuong_hieu', 'gia', 'so_luong', 'kich_thuoc', 'chat_lieu'])
         ->whereIn('loai_hien_thi', ['ban_chay', 'ca_hai'])
@@ -247,7 +277,16 @@ Route::get('/', function () {
         ->limit(16)
         ->get();
     
-    return view('home', compact('sanphamBanChay', 'sanphamGoiY'));
+    // Lấy sản phẩm Flash Sale (có giảm giá >= 20%)
+    $flashSaleProducts = \App\Models\Product::select(['id', 'ten_sanpham', 'anh_sanpham', 'loai_sanpham', 'thuong_hieu', 'gia', 'gia_goc', 'so_luong', 'kich_thuoc', 'chat_lieu'])
+        ->whereNotNull('gia_goc')
+        ->whereRaw('((gia_goc - gia) / gia_goc * 100) >= 20')
+        ->where('so_luong', '>', 0)
+        ->latest()
+        ->limit(8)
+        ->get();
+    
+    return view('home', compact('sanphamBanChay', 'sanphamGoiY', 'flashSaleProducts', 'heroBanners', 'promoPopup'));
 })->name('home');
 
 Route::get('/search', function () {
@@ -283,6 +322,10 @@ Route::post('/login', [AuthController::class, 'login'])->name('login.submit');
 Route::get('/register', [AuthController::class, 'showRegisterForm'])->name('register');
 Route::post('/register', [AuthController::class, 'register'])->name('register.submit');
 Route::post('/logout', [AuthController::class, 'logout'])->name('logout')->middleware('auth');
+
+// Google OAuth Routes
+Route::get('/auth/google', [App\Http\Controllers\GoogleAuthController::class, 'redirectToGoogle'])->name('google.login');
+Route::get('/auth/google/callback', [App\Http\Controllers\GoogleAuthController::class, 'handleGoogleCallback'])->name('google.callback');
 
 // Password Reset Routes
 Route::post('/forgot-password', [AuthController::class, 'forgotPassword'])->name('password.email');

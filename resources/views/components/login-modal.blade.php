@@ -21,7 +21,7 @@
             <div id="loginMessageBox" class="login-message-box"></div>
 
             <!-- Login Form -->
-            <form id="loginModalForm" class="login-modal-form" autocomplete="off">
+            <form id="loginModalForm" class="login-modal-form" method="POST" action="{{ route('login.submit') }}" name="login" autocomplete="on">
                 @csrf
                 
                 <!-- Email Field -->
@@ -37,7 +37,7 @@
                             id="loginEmail" 
                             name="email" 
                             placeholder="Enter your Email"
-                            autocomplete="off"
+                            autocomplete="email username"
                             required
                         >
                     </div>
@@ -57,7 +57,7 @@
                             id="loginPassword" 
                             name="password" 
                             placeholder="Enter your Password"
-                            autocomplete="new-password"
+                            autocomplete="current-password"
                             required
                         >
                         <button type="button" class="login-password-toggle" onclick="toggleLoginPassword()">
@@ -73,7 +73,7 @@
                 <!-- Remember & Forgot -->
                 <div class="login-form-options">
                     <label class="login-remember-checkbox">
-                        <input type="checkbox" id="loginRememberMe" name="rememberMe" value="1">
+                        <input type="checkbox" id="loginRememberMe" name="remember" value="1">
                         <span class="login-checkbox-custom"></span>
                         <span class="login-checkbox-label">Remember me</span>
                     </label>
@@ -91,6 +91,23 @@
                     </span>
                 </button>
             </form>
+
+            <!-- Divider -->
+            <div class="login-divider">
+                <span>OR</span>
+            </div>
+
+            <!-- Google Sign In Button -->
+            <a href="{{ route('google.login') }}" class="google-signin-btn">
+                <svg class="google-icon" width="20" height="20" viewBox="0 0 48 48">
+                    <path fill="#EA4335" d="M24 9.5c3.54 0 6.71 1.22 9.21 3.6l6.85-6.85C35.9 2.38 30.47 0 24 0 14.62 0 6.51 5.38 2.56 13.22l7.98 6.19C12.43 13.72 17.74 9.5 24 9.5z"></path>
+                    <path fill="#4285F4" d="M46.98 24.55c0-1.57-.15-3.09-.38-4.55H24v9.02h12.94c-.58 2.96-2.26 5.48-4.78 7.18l7.73 6c4.51-4.18 7.09-10.36 7.09-17.65z"></path>
+                    <path fill="#FBBC05" d="M10.53 28.59c-.48-1.45-.76-2.99-.76-4.59s.27-3.14.76-4.59l-7.98-6.19C.92 16.46 0 20.12 0 24c0 3.88.92 7.54 2.56 10.78l7.97-6.19z"></path>
+                    <path fill="#34A853" d="M24 48c6.48 0 11.93-2.13 15.89-5.81l-7.73-6c-2.15 1.45-4.92 2.3-8.16 2.3-6.26 0-11.57-4.22-13.47-9.91l-7.98 6.19C6.51 42.62 14.62 48 24 48z"></path>
+                    <path fill="none" d="M0 0h48v48H0z"></path>
+                </svg>
+                <span>Continue with Google</span>
+            </a>
 
             <!-- Register Link -->
             <div class="login-register-link">
@@ -432,6 +449,67 @@
         to { transform: rotate(360deg); }
     }
 
+    /* Divider */
+    .login-divider {
+        display: flex;
+        align-items: center;
+        text-align: center;
+        margin: 24px 0;
+        color: #64748b;
+        font-size: 14px;
+    }
+
+    .login-divider::before,
+    .login-divider::after {
+        content: '';
+        flex: 1;
+        border-bottom: 1px solid #e2e8f0;
+    }
+
+    .login-divider span {
+        padding: 0 16px;
+        font-weight: 500;
+    }
+
+    /* Google Sign In Button */
+    .google-signin-btn {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        gap: 12px;
+        width: 100%;
+        padding: 14px;
+        background: #fff;
+        color: #3c4043;
+        border: 1px solid #dadce0;
+        border-radius: 12px;
+        font-size: 15px;
+        font-weight: 500;
+        cursor: pointer;
+        transition: all 0.2s;
+        text-decoration: none;
+        font-family: 'Google Sans', 'Segoe UI', Arial, sans-serif;
+    }
+
+    .google-signin-btn:hover {
+        background: #f8f9fa;
+        border-color: #d2d4d8;
+        box-shadow: 0 1px 3px rgba(60, 64, 67, 0.15);
+        transform: translateY(-1px);
+    }
+
+    .google-signin-btn:active {
+        background: #f1f3f4;
+        transform: translateY(0);
+        box-shadow: 0 1px 2px rgba(60, 64, 67, 0.1);
+    }
+
+    .google-icon {
+        width: 20px;
+        height: 20px;
+        flex-shrink: 0;
+    }
+
     /* Register Link */
     .login-register-link {
         text-align: center;
@@ -510,18 +588,13 @@
         });
     });
 
-    // Form submission
+    // Simple form submission
     document.addEventListener('DOMContentLoaded', function() {
         const form = document.getElementById('loginModalForm');
         if (!form) return;
 
-        form.addEventListener('submit', async function(e) {
-            e.preventDefault();
-            
-            // Clear previous errors
-            document.querySelectorAll('.login-error-message').forEach(el => el.textContent = '');
-            document.getElementById('loginMessageBox').innerHTML = '';
-            
+        form.addEventListener('submit', function(e) {
+            // Show loading state
             const btn = document.getElementById('loginModalBtn');
             const btnText = btn.querySelector('.login-btn-text');
             const btnLoading = btn.querySelector('.login-btn-loading');
@@ -529,76 +602,11 @@
             btnText.style.display = 'none';
             btnLoading.style.display = 'flex';
             btn.disabled = true;
-
-            const formData = new FormData(this);
             
-            try {
-                const response = await fetch('{{ route('login.submit') }}', {
-                    method: 'POST',
-                    headers: {
-                        'X-CSRF-TOKEN': document.querySelector('meta[name="csrf-token"]').content,
-                        'Accept': 'application/json',
-                    },
-                    body: formData
-                });
-
-                const data = await response.json();
-
-                if (data.success) {
-                    // Clear recently viewed on login
-                    if (data.clearRecentlyViewed) {
-                        localStorage.removeItem('recentlyViewed');
-                    }
-                    
-                    // Clear form
-                    document.getElementById('loginModalForm').reset();
-                    
-                    // Show success message
-                    document.getElementById('loginMessageBox').innerHTML = `
-                        <div class="alert alert-success">
-                            ✓ ${data.message}
-                        </div>
-                    `;
-                    
-                    setTimeout(() => {
-                        window.location.href = data.redirect;
-                    }, 1000);
-                } else {
-                    // Show field errors
-                    if (data.errors) {
-                        Object.keys(data.errors).forEach(key => {
-                            const errorElement = document.getElementById('login' + key.charAt(0).toUpperCase() + key.slice(1) + 'Error');
-                            if (errorElement) {
-                                errorElement.textContent = data.errors[key][0];
-                            }
-                        });
-                    }
-                    
-                    // Show general error message
-                    if (data.message) {
-                        document.getElementById('loginMessageBox').innerHTML = `
-                            <div class="alert alert-danger">
-                                ✗ ${data.message}
-                            </div>
-                        `;
-                    }
-                    
-                    btnText.style.display = 'inline';
-                    btnLoading.style.display = 'none';
-                    btn.disabled = false;
-                }
-            } catch (error) {
-                console.error('Login error:', error);
-                document.getElementById('loginMessageBox').innerHTML = `
-                    <div class="alert alert-danger">
-                        ✗ Có lỗi xảy ra. Vui lòng thử lại!
-                    </div>
-                `;
-                
-                btnText.style.display = 'inline';
-                btnLoading.style.display = 'none';
-                btn.disabled = false;
-            }
+            // Clear localStorage on login
+            localStorage.removeItem('recentlyViewed');
+            
+            // Let form submit normally
         });
     });
 </script>

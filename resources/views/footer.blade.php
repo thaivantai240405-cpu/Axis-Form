@@ -1,8 +1,8 @@
-<footer class="footer">
+<footer class="footer"> 
 	<div class="footer-container">
 		<!-- Company Info -->
 		<div class="footer-section footer-about">
-			<h3 class="footer-logo">RAYA FURNITURE</h3>
+			<h3 class="footer-logo">Axis & Form</h3>
 				<p class="footer-description">Chuyên cung cấp nội thất cao cấp, thiết kế tinh tế cho mọi không gian sống. Với hơn 10 năm kinh nghiệm, chúng tôi cam kết mang đến sản phẩm chất lượng và dịch vụ hoàn hảo nhất.</p>
 				<div class="footer-social">
 					<a href="#" class="social-link">Facebook</a>
@@ -81,16 +81,19 @@
 				</div>
 			</div>
 		</div>
-	</footer>
+	</div
+
+</footer>
 
 <style>
 	.footer {
 		background: linear-gradient(135deg, #1e3c72 0%, #2a5298 100%);
 		color: #fff;
-		padding: 60px 0 0;
+		padding: 60px 0 0 0;
 		width: 100%;
 		margin: 0;
 		font-family: 'Roboto', sans-serif;
+		bottom: 0
 	}
 
 	.footer-container {

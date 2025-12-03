@@ -28,6 +28,11 @@ class User extends Authenticatable
         'role',
         'last_role_request_at',
         'rejected_requests_count',
+        'google_id',
+        'avatar',
+        'username',
+        'is_eligible_for_role_request',
+        'email_verified_at',
     ];
 
     /**

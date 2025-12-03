@@ -99,26 +99,21 @@ class ReviewController extends Controller
             $displayOrder = 0;
             foreach ($request->file('images') as $image) {
                 try {
-                    // Upload to Cloudinary
-                    $uploadResult = $this->cloudinaryService->uploadImage(
-                        $image,
-                        'reviews',
-                        [
-                            'transformation' => [
-                                'width' => 800,
-                                'height' => 800,
-                                'crop' => 'limit',
-                                'quality' => 'auto',
-                                'fetch_format' => 'auto',
-                            ]
-                        ]
-                    );
+                    // Save to local storage
+                    $imageName = time() . '_' . uniqid() . '_' . $image->getClientOriginalName();
+                    
+                    // Ensure directory exists
+                    if (!is_dir(public_path('img/reviews'))) {
+                        mkdir(public_path('img/reviews'), 0755, true);
+                    }
+                    
+                    $image->move(public_path('img/reviews'), $imageName);
                     
                     // Tạo record trong review_images
                     ReviewImage::create([
                         'review_id' => $review->id,
-                        'image_path' => $uploadResult['url'],
-                        'cloudinary_public_id' => $uploadResult['public_id'],
+                        'image_path' => $imageName,
+                        'cloudinary_public_id' => null,
                         'display_order' => $displayOrder++,
                     ]);
                 } catch (\Exception $e) {

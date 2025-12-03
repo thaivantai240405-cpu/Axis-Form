@@ -487,11 +487,14 @@ body:has(.sidebar.sidebar-locked) .main-content {
     width: calc(100% - 260px) !important;
 }
 
+/* Mobile Optimizations */
 @media (max-width: 768px) {
     .sidebar {
         transform: translateX(-100%) !important;
-        width: 260px !important;
+        width: 280px !important;
+        max-width: 85vw !important;
         transition: transform 0.3s cubic-bezier(0.4, 0, 0.2, 1) !important;
+        box-shadow: 4px 0 20px rgba(0,0,0,0.2) !important;
     }
     
     .sidebar.active {
@@ -518,7 +521,13 @@ body:has(.sidebar.sidebar-locked) .main-content {
     
     .sidebar.active .sidebar-menu-item {
         justify-content: flex-start !important;
-        padding: 12px 15px !important;
+        padding: 14px 16px !important;
+        min-height: 50px !important;
+    }
+    
+    .sidebar-menu-item i {
+        font-size: 22px !important;
+        min-width: 28px !important;
     }
     
     /* Hide tooltips on mobile */
@@ -530,11 +539,58 @@ body:has(.sidebar.sidebar-locked) .main-content {
     .main-content {
         margin-left: 0 !important;
         width: 100% !important;
+        padding: 0 !important;
     }
     
-    body:has(.sidebar:hover) .main-content {
+    body:has(.sidebar:hover) .main-content,
+    body:has(.sidebar.sidebar-locked) .main-content {
         margin-left: 0 !important;
         width: 100% !important;
+    }
+
+    /* Mobile menu overlay */
+    .sidebar.active::before {
+        content: '';
+        position: fixed;
+        top: 0;
+        left: 0;
+        right: 0;
+        bottom: 0;
+        background: rgba(0,0,0,0.5);
+        z-index: -1;
+    }
+
+    /* Larger touch targets on mobile */
+    .sidebar-icon-btn,
+    .sidebar-menu-item {
+        min-height: 50px !important;
+        padding: 14px !important;
+    }
+
+    /* Logo adjustments */
+    .sidebar-logo {
+        padding: 16px !important;
+    }
+
+    .sidebar-logo img {
+        width: 42px !important;
+        height: 42px !important;
+    }
+}
+
+@media (max-width: 480px) {
+    .sidebar {
+        width: 260px !important;
+        max-width: 80vw !important;
+    }
+
+    .sidebar-menu-item {
+        padding: 12px 14px !important;
+        min-height: 48px !important;
+    }
+
+    .sidebar-menu-item span {
+        font-size: 14px !important;
     }
 }
 

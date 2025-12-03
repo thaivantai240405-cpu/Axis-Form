@@ -15,7 +15,13 @@
         <ul style="list-style:none;padding:0;margin:0;max-height:400px;overflow-y:auto">
             <?php $__currentLoopData = $cart; $__env->addLoop($__currentLoopData); foreach($__currentLoopData as $id => $item): $__env->incrementLoopIndices(); $loop = $__env->getLastLoop(); ?>
                 <li class="mini-cart-item" data-product-id="<?php echo e($id); ?>" style="display:flex;gap:12px;padding:12px 0;border-bottom:1px solid #f0f0f0;align-items:flex-start">
-                    <img src="<?php echo e($item['anh_sanpham'] ?? asset('img/placeholder.png')); ?>" alt="<?php echo e($item['ten_sanpham']); ?>" style="width:60px;height:60px;object-fit:cover;border-radius:8px;flex-shrink:0">
+                    <?php
+                        $imageUrl = $item['anh_sanpham'] ?? asset('img/placeholder.png');
+                        if (!empty($item['anh_sanpham']) && strpos($item['anh_sanpham'], 'http') !== 0) {
+                            $imageUrl = asset('img/products/' . $item['anh_sanpham']);
+                        }
+                    ?>
+                    <img src="<?php echo e($imageUrl); ?>" alt="<?php echo e($item['ten_sanpham']); ?>" style="width:60px;height:60px;object-fit:cover;border-radius:8px;flex-shrink:0">
                     <div style="flex:1;min-width:0">
                         <div style="font-size:14px;font-weight:600;margin-bottom:8px;line-height:1.3"><?php echo e(Str::limit($item['ten_sanpham'], 40)); ?></div>
                         
